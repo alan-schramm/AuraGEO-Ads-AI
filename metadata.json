@@ -1,0 +1,6 @@
+{
+  "name": "AuraGEO Ads",
+  "description": "Plataforma SaaS de AI Optimization (GEO) e Anúncios Contextuais para ChatGPT, Gemini, Claude, Grok e agentes MCP.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
