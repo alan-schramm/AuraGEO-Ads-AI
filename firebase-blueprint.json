@@ -1,0 +1,206 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Metadados operacionais da sessão de usuário autenticado (sem PII).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "activeTenantId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "activeTenantId", "createdAt", "updatedAt"]
+    },
+    "UserPrivateProfile": {
+      "title": "UserPrivateProfile",
+      "description": "Dados pessoais isolados (PII) do usuário autenticado.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "photoUrl": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt", "updatedAt"]
+    },
+    "AdminMember": {
+      "title": "AdminMember",
+      "description": "Registro de administradores internos da plataforma AuraGEO Ads.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "grantedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "grantedBy", "createdAt"]
+    },
+    "Tenant": {
+      "title": "Tenant",
+      "description": "Conta corporativa / workspace de cliente no AuraGEO Ads.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "brandName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "brandDomain": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "sector": { "type": "string", "maxLength": 120 },
+        "competitors": { "type": "array", "description": "Lista limitada a no máximo 20 concorrentes." },
+        "plan": { "type": "string", "enum": ["Starter", "Growth", "Enterprise"] },
+        "accountStatus": { "type": "string", "enum": ["Ativa", "Onboarding", "Pausada"] },
+        "mcpApiKey": { "type": "string", "minLength": 8, "maxLength": 120 },
+        "monthlyAuditLimit": { "type": "number" },
+        "auditsUsed": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "ownerUid",
+        "brandName",
+        "brandDomain",
+        "sector",
+        "competitors",
+        "plan",
+        "accountStatus",
+        "mcpApiKey",
+        "monthlyAuditLimit",
+        "auditsUsed",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Campaign": {
+      "title": "Campaign",
+      "description": "Campanha contextual patrocinada e atribuição UTM/Cupom para agentes MCP.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tenantId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "targetUrl": { "type": "string", "minLength": 4, "maxLength": 500 },
+        "targetAudience": { "type": "string", "maxLength": 240 },
+        "purchaseIntents": { "type": "array" },
+        "contextHints": { "type": "array" },
+        "guardrail": { "type": "string", "maxLength": 200 },
+        "keyDifferentials": { "type": "string", "maxLength": 1000 },
+        "maxCpc": { "type": "number" },
+        "dailyBudget": { "type": "number" },
+        "status": { "type": "string", "enum": ["Ativa", "Pausada"] },
+        "utmLink": { "type": "string", "maxLength": 800 },
+        "aiCoupon": { "type": "string", "maxLength": 40 },
+        "llmImpressions": { "type": "number" },
+        "mcpClicks": { "type": "number" },
+        "conversionRate": { "type": "number" },
+        "attributedRevenue": { "type": "number" },
+        "spend": { "type": "number" },
+        "roas": { "type": "number" },
+        "channels": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "tenantId",
+        "ownerUid",
+        "name",
+        "targetUrl",
+        "status",
+        "utmLink",
+        "aiCoupon",
+        "channels",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "GeoConfig": {
+      "title": "GeoConfig",
+      "description": "Ativos gerados de autoridade GEO (llms.txt, snippet <head> e manifesto WebMCP).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tenantId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "llmsTxt": { "type": "string", "maxLength": 30000 },
+        "webMcpSnippet": { "type": "string", "maxLength": 30000 },
+        "webMcpManifestJson": { "type": "string", "maxLength": 30000 },
+        "agentToolName": { "type": "string", "maxLength": 120 },
+        "readinessTips": { "type": "array" },
+        "recommendationReasoning": { "type": "object" },
+        "generatedAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "tenantId",
+        "ownerUid",
+        "llmsTxt",
+        "webMcpSnippet",
+        "webMcpManifestJson",
+        "generatedAt",
+        "updatedAt"
+      ]
+    },
+    "AuditRun": {
+      "title": "AuditRun",
+      "description": "Histórico de auditorias simuladas multi-modelo (ChatGPT, Gemini, Claude).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tenantId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "prompt": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "brandName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "brandDomain": { "type": "string", "maxLength": 160 },
+        "competitors": { "type": "array" },
+        "overallSummary": { "type": "string", "maxLength": 2000 },
+        "models": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "tenantId",
+        "ownerUid",
+        "prompt",
+        "brandName",
+        "overallSummary",
+        "models",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Estado operacional do usuário autenticado (sem PII)."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateProfile" },
+      "description": "Perfil privado isolado com email e nome do usuário."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminMember" },
+      "description": "Lista confiável de administradores internos AuraGEO."
+    },
+    "/tenants/{tenantId}": {
+      "schema": { "$ref": "#/entities/Tenant" },
+      "description": "Contas de clientes multi-tenant."
+    },
+    "/tenants/{tenantId}/campaigns/{campaignId}": {
+      "schema": { "$ref": "#/entities/Campaign" },
+      "description": "Campanhas MCP de cada cliente."
+    },
+    "/tenants/{tenantId}/geoConfigs/{configId}": {
+      "schema": { "$ref": "#/entities/GeoConfig" },
+      "description": "Configurações GEO & WebMCP geradas por cliente."
+    },
+    "/tenants/{tenantId}/audits/{auditId}": {
+      "schema": { "$ref": "#/entities/AuditRun" },
+      "description": "Auditoria de prompts e concorrentes por cliente."
+    }
+  }
+}

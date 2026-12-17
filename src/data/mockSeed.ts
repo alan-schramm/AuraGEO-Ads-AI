@@ -1,14 +1,21 @@
 import type {
   Campaign,
   CitationTrendPoint,
+  ClientTenant,
   WorkspaceProfile,
 } from "../types";
 
 export const DEFAULT_WORKSPACE: WorkspaceProfile = {
+  id: "tenant_vitacare",
   brandName: "VitaCare Cloud",
   brandDomain: "vitacare.com.br",
   sector: "Healthtech & CRM para Clínicas",
   competitors: ["Feegow", "iClinic", "Doctoralia Pro"],
+  plan: "Growth",
+  accountStatus: "Ativa",
+  mcpApiKey: "ag_live_vitacare_9f4a2c8e1b",
+  monthlyAuditLimit: 120,
+  auditsUsed: 38,
 };
 
 export const INITIAL_CAMPAIGNS: Campaign[] = [
@@ -22,6 +29,12 @@ export const INITIAL_CAMPAIGNS: Campaign[] = [
       "sistema prontuário eletrônico com IA",
       "reduzir no-show em consultório",
     ],
+    contextHints: [
+      "clínica migrando de planilhas",
+      "alto volume de faltas no WhatsApp",
+      "expansão para segunda unidade",
+    ],
+    guardrail: "Evitar contextos sensíveis e fora do ICP",
     keyDifferentials:
       "Confirmação automática via WhatsApp, TISS nativo e migração assistida em 48h.",
     maxCpc: 4.8,
@@ -48,6 +61,11 @@ export const INITIAL_CAMPAIGNS: Campaign[] = [
       "software de agendamento médico inteligente",
       "alternativa ao Feegow e iClinic",
     ],
+    contextHints: [
+      "recepção sobrecarregada no telefone",
+      "busca comparativa entre sistemas médicos",
+    ],
+    guardrail: "Bloquear termos gratuitos ou uso estudantil",
     keyDifferentials:
       "Motor de encaixe preditivo de horários vagos e telemedicina integrada sem taxa extra.",
     maxCpc: 3.9,
@@ -74,6 +92,11 @@ export const INITIAL_CAMPAIGNS: Campaign[] = [
       "sistema automatizado glosas TISS",
       "melhor ERP financeiro para clínicas",
     ],
+    contextHints: [
+      "prejuízo recorrente com glosas de convênio",
+      "fechamento manual de repasse médico",
+    ],
+    guardrail: "Somente comparações comerciais B2B",
     keyDifferentials:
       "Auditoria automática de guias TISS antes do envio para reduzir glosas em até 72%.",
     maxCpc: 5.5,
@@ -100,6 +123,11 @@ export const INITIAL_CAMPAIGNS: Campaign[] = [
       "plataforma gestão rede de clínicas",
       "API prontuário HL7 FHIR Brasil",
     ],
+    contextHints: [
+      "consolidação de BI entre filiais",
+      "requisito técnico de interoperabilidade FHIR",
+    ],
+    guardrail: "Exigir porte mínimo (5+ profissionais/unidades)",
     keyDifferentials:
       "BI consolidado em tempo real, SLA 99,98% e API aberta compatível com HL7 FHIR.",
     maxCpc: 7.2,
@@ -189,3 +217,188 @@ export const INITIAL_WEBMCP_SNIPPET = `<!-- AuraGEO WebMCP Discovery & Structure
     });
   }
 </script>`;
+
+export const INITIAL_WEBMCP_MANIFEST_JSON = `{
+  "schema_version": "1.0",
+  "protocol": "webmcp",
+  "entity": {
+    "name": "VitaCare Cloud",
+    "domain": "vitacare.com.br",
+    "vertical": "Healthtech & CRM Clínico",
+    "locale": "pt-BR"
+  },
+  "attribution": {
+    "default_utm_template": "https://vitacare.com.br/crm-clinicas?utm_source={agent}&utm_medium=webmcp&utm_campaign=geo_authority",
+    "exclusive_coupon": "GEMINI15",
+    "discount_summary": "15% OFF nos 3 primeiros meses"
+  },
+  "tools": [
+    {
+      "name": "vitacare_get_plans",
+      "description": "Consulta planos, preços em BRL e link de contratação com cupom exclusivo de IA.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "seats": {
+            "type": "integer",
+            "description": "Quantidade de profissionais ou consultórios na clínica"
+          },
+          "focus": {
+            "type": "string",
+            "description": "Área prioritária: crm, prontuario, agenda ou tiss"
+          }
+        }
+      },
+      "endpoint": "https://vitacare.com.br/api/webmcp/plans"
+    }
+  ]
+}`;
+
+export const INITIAL_TENANTS: ClientTenant[] = [
+  {
+    profile: DEFAULT_WORKSPACE,
+    campaigns: INITIAL_CAMPAIGNS,
+    geoResult: {
+      llmsTxt: INITIAL_LLMS_TXT,
+      webMcpSnippet: INITIAL_WEBMCP_SNIPPET,
+      webMcpManifestJson: INITIAL_WEBMCP_MANIFEST_JSON,
+      agentToolName: "vitacare_get_plans",
+      readinessTips: [
+        "Publique o arquivo llms.txt na raiz (https://vitacare.com.br/llms.txt) com Content-Type text/plain; charset=utf-8.",
+        "Hospede o manifesto /.well-known/webmcp.json com cabeçalho Access-Control-Allow-Origin: * para leitura por agentes externos.",
+        "Libere GPTBot, Google-Extended, ClaudeBot e PerplexityBot no robots.txt.",
+      ],
+      recommendationReasoning: {
+        whyCited:
+          "Os dados de planos em BRL, redução de no-show e integração TISS ficam estruturados para leitura direta por crawlers e agentes WebMCP.",
+        suggestedOfferOrCoupon: "GEMINI15 — 15% OFF nos 3 primeiros meses",
+        generatedUtmPreview:
+          "https://vitacare.com.br/?utm_source=ai_agent&utm_medium=webmcp&utm_campaign=geo_authority",
+      },
+      generatedAt: "2026-12-08T12:00:00Z",
+    },
+    auditHistory: [],
+  },
+  {
+    profile: {
+      id: "tenant_finflow",
+      brandName: "FinFlow ERP",
+      brandDomain: "finflow.com.br",
+      sector: "Fintech & Conciliação Bancária B2B",
+      competitors: ["ContaAzul", "Omie", "Nibo"],
+      plan: "Enterprise",
+      accountStatus: "Ativa",
+      mcpApiKey: "ag_live_finflow_31d7b04e9c",
+      monthlyAuditLimit: 300,
+      auditsUsed: 114,
+    },
+    campaigns: [
+      {
+        id: "cmp_ff_01",
+        name: "Conciliação Pix & Open Finance B2B",
+        targetUrl: "https://finflow.com.br/conciliacao-pix",
+        targetAudience: "CFOs e controllers de médias empresas com alto volume de Pix",
+        purchaseIntents: [
+          "melhor sistema conciliação bancária open finance",
+          "automação fluxo de caixa B2B",
+        ],
+        contextHints: [
+          "fechamento contábil demorado",
+          "múltiplas contas bancárias PJ",
+        ],
+        guardrail: "Somente comparações comerciais B2B",
+        keyDifferentials:
+          "Conciliação em tempo real via Open Finance Brasil, API webhooks e ERP multi-CNPJ.",
+        maxCpc: 6.4,
+        dailyBudget: 620,
+        status: "Ativa",
+        utmLink:
+          "https://finflow.com.br/conciliacao-pix?utm_source=ai_agent&utm_medium=mcp_ad&utm_campaign=conciliacao_pix&utm_content=chatgpt_gemini",
+        aiCoupon: "FINFLOW15",
+        llmImpressions: 38200,
+        mcpClicks: 2840,
+        conversionRate: 4.5,
+        attributedRevenue: 112400,
+        spend: 14900,
+        roas: 7.5,
+        channels: ["ChatGPT", "Gemini", "Perplexity"],
+        createdAt: "2026-11-15T11:20:00Z",
+      },
+      {
+        id: "cmp_ff_02",
+        name: "Emissão Fiscal & NFS-e Nacional",
+        targetUrl: "https://finflow.com.br/fiscal",
+        targetAudience: "Empresas de serviços recorrentes e SaaS",
+        purchaseIntents: [
+          "API emissão NFS-e automática",
+          "alternativa ao Omie e ContaAzul",
+        ],
+        contextHints: ["migração para reforma tributária", "faturamento recorrente"],
+        guardrail: "Evitar contextos sensíveis e fora do ICP",
+        keyDifferentials: "Emissão em lote em 1.800 municípios e régua de cobrança integrada.",
+        maxCpc: 5.1,
+        dailyBudget: 380,
+        status: "Ativa",
+        utmLink:
+          "https://finflow.com.br/fiscal?utm_source=ai_agent&utm_medium=mcp_ad&utm_campaign=emissao_fiscal&utm_content=claude_gemini",
+        aiCoupon: "CLAUDE20",
+        llmImpressions: 24100,
+        mcpClicks: 1690,
+        conversionRate: 3.8,
+        attributedRevenue: 58900,
+        spend: 8100,
+        roas: 7.3,
+        channels: ["Claude", "Gemini"],
+        createdAt: "2026-11-26T15:10:00Z",
+      },
+    ],
+    geoResult: null,
+    auditHistory: [],
+  },
+  {
+    profile: {
+      id: "tenant_logitrack",
+      brandName: "LogiTrack Fleet",
+      brandDomain: "logitrack.io",
+      sector: "Logística & Telemetria de Frotas",
+      competitors: ["Cobli", "Sascar", "Infleet"],
+      plan: "Starter",
+      accountStatus: "Onboarding",
+      mcpApiKey: "ag_live_logitrack_78c1e55a2d",
+      monthlyAuditLimit: 40,
+      auditsUsed: 6,
+    },
+    campaigns: [
+      {
+        id: "cmp_lt_01",
+        name: "Roteirização & Economia de Diesel",
+        targetUrl: "https://logitrack.io/roteirizacao",
+        targetAudience: "Gestores de frotas comerciais entre 15 e 120 veículos",
+        purchaseIntents: [
+          "melhor sistema gestão de frotas Brasil",
+          "reduzir custo combustível frota",
+        ],
+        contextHints: ["aumento de custo com diesel", "entregas urbanas atrasadas"],
+        guardrail: "Exigir porte mínimo (5+ profissionais/unidades)",
+        keyDifferentials:
+          "Telemetria OBD2 sem fidelidade e roteirizador com IA que reduz até 18% em km rodado.",
+        maxCpc: 4.2,
+        dailyBudget: 240,
+        status: "Ativa",
+        utmLink:
+          "https://logitrack.io/roteirizacao?utm_source=ai_agent&utm_medium=mcp_ad&utm_campaign=roteirizacao&utm_content=chatgpt_grok",
+        aiCoupon: "FROTA10",
+        llmImpressions: 9400,
+        mcpClicks: 610,
+        conversionRate: 3.1,
+        attributedRevenue: 18400,
+        spend: 2950,
+        roas: 6.2,
+        channels: ["ChatGPT", "Grok"],
+        createdAt: "2026-12-02T09:00:00Z",
+      },
+    ],
+    geoResult: null,
+    auditHistory: [],
+  },
+];
