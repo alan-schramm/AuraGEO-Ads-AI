@@ -241,12 +241,61 @@ async function seedAdminDemoTenants(adminUid: string): Promise<void> {
   }
 }
 
+function parseLeadBrandInput(rawInput: string): {
+  brandName?: string;
+  brandDomain?: string;
+} {
+  const cleaned = rawInput
+    .trim()
+    .replace(/^https?:\/\//i, "")
+    .replace(/^www\./i, "")
+    .replace(/\/.*$/, "");
+  if (!cleaned) return {};
+  if (cleaned.includes(".")) {
+    const base = cleaned.split(".")[0].replace(/[-_]+/g, " ").trim();
+    const titled = base
+      ? base.replace(/\b\w/g, (ch) => ch.toUpperCase())
+      : "Minha Marca";
+    return {
+      brandName: titled.slice(0, 120),
+      brandDomain: cleaned.toLowerCase().slice(0, 120),
+    };
+  }
+  const slug = cleaned
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "")
+    .slice(0, 24);
+  return {
+    brandName: cleaned.slice(0, 120),
+    brandDomain: `${slug || "minhaempresa"}.com.br`,
+  };
+}
+
 async function createStarterWorkspaceForUser(user: User): Promise<void> {
   const uid = sanitizeId(user.uid);
   const tenantId = sanitizeId(`tenant_${uid}`);
-  const displayBrand = user.displayName
-    ? `${user.displayName.split(" ")[0]} Workspace`
-    : "Minha Marca";
+
+  let draftBrandInput = "";
+  try {
+    const rawDraft = window.localStorage.getItem("aurageo_lead_draft");
+    if (rawDraft) {
+      const parsed = JSON.parse(rawDraft) as { brandInput?: string };
+      if (typeof parsed?.brandInput === "string") {
+        draftBrandInput = parsed.brandInput;
+      }
+    }
+  } catch {
+    // Ignore storage read error
+  }
+
+  const parsedBrand = parseLeadBrandInput(draftBrandInput);
+  const displayBrand =
+    parsedBrand.brandName ||
+    (user.displayName
+      ? `${user.displayName.split(" ")[0]} Workspace`
+      : "Minha Marca");
   const slug = displayBrand
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "")
@@ -256,7 +305,7 @@ async function createStarterWorkspaceForUser(user: User): Promise<void> {
     id: tenantId,
     ownerUid: uid,
     brandName: displayBrand.slice(0, 120),
-    brandDomain: `${slug || "minhaempresa"}.com.br`,
+    brandDomain: parsedBrand.brandDomain || `${slug || "minhaempresa"}.com.br`,
     sector: "SaaS B2B",
     competitors: ["Concorrente A", "Concorrente B"],
     plan: "Starter",

@@ -1606,6 +1606,47 @@ Instruções para realismo:
     }
   });
 
+  // 5. Registro de solicitações comerciais (Planos Growth / Enterprise)
+  const commercialLeads: Array<{
+    id: string;
+    name: string;
+    email: string;
+    companyOrDomain: string;
+    plan: string;
+    notes: string;
+    createdAt: string;
+  }> = [];
+
+  app.post("/api/leads", (req: Request, res: Response) => {
+    const { name, email, companyOrDomain, plan, notes } = req.body ?? {};
+    const cleanName = String(name || "").trim().slice(0, 120);
+    const cleanEmail = String(email || "").trim().slice(0, 160);
+    const cleanCompany = String(companyOrDomain || "").trim().slice(0, 160);
+    const cleanPlan = String(plan || "Growth").trim().slice(0, 40);
+    const cleanNotes = String(notes || "").trim().slice(0, 500);
+
+    if (!cleanName || !cleanEmail || !cleanEmail.includes("@")) {
+      res.status(400).json({
+        error: "Informe seu nome e um e-mail corporativo válido.",
+      });
+      return;
+    }
+
+    const lead = {
+      id: `lead_${Date.now()}`,
+      name: cleanName,
+      email: cleanEmail,
+      companyOrDomain: cleanCompany,
+      plan: cleanPlan,
+      notes: cleanNotes,
+      createdAt: new Date().toISOString(),
+    };
+    commercialLeads.unshift(lead);
+    if (commercialLeads.length > 200) commercialLeads.pop();
+
+    res.json({ ok: true, leadId: lead.id });
+  });
+
   // Vite integration in dev vs static dist in production
   const isProd = process.env.NODE_ENV === "production";
   if (!isProd) {

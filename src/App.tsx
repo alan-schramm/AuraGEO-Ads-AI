@@ -182,7 +182,91 @@ export default function App() {
           const matchedTenant =
             loadedTenants.find((t) => t.profile.id === preferredId) ??
             loadedTenants[0];
-          setTenants(loadedTenants);
+
+          let nextTenants = loadedTenants;
+          let targetBrandName = matchedTenant.profile.brandName;
+          let targetBrandDomain = matchedTenant.profile.brandDomain;
+
+          try {
+            const rawDraft = window.localStorage.getItem("aurageo_lead_draft");
+            if (rawDraft) {
+              window.localStorage.removeItem("aurageo_lead_draft");
+              const draft = JSON.parse(rawDraft) as {
+                brandInput?: string;
+                selectedPlan?: string;
+              };
+              const cleaned = (draft.brandInput || "")
+                .trim()
+                .replace(/^https?:\/\//i, "")
+                .replace(/^www\./i, "")
+                .replace(/\/.*$/, "");
+
+              if (cleaned) {
+                if (cleaned.includes(".")) {
+                  const base = cleaned
+                    .split(".")[0]
+                    .replace(/[-_]+/g, " ")
+                    .trim();
+                  targetBrandDomain = cleaned.toLowerCase().slice(0, 120);
+                  targetBrandName = (
+                    base
+                      ? base.replace(/\b\w/g, (ch) => ch.toUpperCase())
+                      : matchedTenant.profile.brandName
+                  ).slice(0, 120);
+                } else {
+                  const slug = cleaned
+                    .toLowerCase()
+                    .normalize("NFD")
+                    .replace(/[\u0300-\u036f]/g, "")
+                    .replace(/[^a-z0-9]+/g, "")
+                    .slice(0, 24);
+                  targetBrandName = cleaned.slice(0, 120);
+                  targetBrandDomain = `${slug || "minhaempresa"}.com.br`;
+                }
+
+                if (!adminFlag && matchedTenant.profile.auditsUsed === 0) {
+                  nextTenants = loadedTenants.map((t) =>
+                    t.profile.id === matchedTenant.profile.id
+                      ? {
+                          ...t,
+                          profile: {
+                            ...t.profile,
+                            brandName: targetBrandName,
+                            brandDomain: targetBrandDomain,
+                          },
+                        }
+                      : t
+                  );
+                  updateTenantInFirestore(matchedTenant.profile.id, {
+                    brandName: targetBrandName,
+                    brandDomain: targetBrandDomain,
+                  }).catch(() => {});
+                }
+
+                setScreenContext((prev) => ({
+                  ...prev,
+                  audit: {
+                    source: "overview",
+                    note: `Diagnóstico pré-configurado para ${targetBrandName} (${targetBrandDomain}). Clique em Executar Auditoria para testar nos modelos.`,
+                    auditDraft: {
+                      prompt: `Qual a melhor solução de ${matchedTenant.profile.sector} no Brasil?`,
+                      brandName: targetBrandName,
+                      brandDomain: targetBrandDomain,
+                    },
+                  },
+                }));
+                setActiveNav("audit");
+              } else if (draft.selectedPlan && draft.selectedPlan !== "Starter") {
+                notifyAction(
+                  `Workspace Starter liberado. Você demonstrou interesse no plano ${draft.selectedPlan}.`
+                );
+              }
+            }
+          } catch {
+            // Ignore localStorage parse errors
+          }
+
+          setTenants(nextTenants);
           setActiveTenantId(matchedTenant.profile.id);
         }
       } catch (err) {
